@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Guide AI — Explore the Universe Through Physics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#06070f;--bg2:#0a0c1e;--bg3:#0f1228;--bg4:#141630;--bg5:#191c3a;
+  --border:#1c2045;--border2:#272c5a;
+  --indigo:#6366f1;--indigo2:#4f46e5;--indigo3:#4338ca;
+  --indigo-dim:#0e1035;--indigo-glow:#6366f118;
+  --cyan:#06c4df;--cyan-dim:#041c28;
+  --gold:#f59e0b;--gold-dim:#2a1e00;
+  --green:#10b981;--green-dim:#082018;
+  --violet:#8b5cf6;--violet-dim:#180f28;
+  --red:#f04f4f;--pink:#ec4899;--pink-dim:#280a18;
+  --text:#dde1f8;--text2:#7880aa;--text3:#3c4268;--white:#f0f2ff;
+  --radius:10px;--radius-sm:7px;--radius-lg:14px;
+  --font:"Space Grotesk",sans-serif;
+  --font-mono:"Space Mono",monospace;
+  --font-serif:"DM Serif Display",serif;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.6;overflow-x:hidden}
+a{color:var(--indigo);text-decoration:none}a:hover{text-decoration:underline}
+input,textarea,select{font-family:var(--font)}
+select{background:var(--bg4);border:0.5px solid var(--border2);border-radius:var(--radius-sm);color:var(--text2);font-family:var(--font-mono);font-size:11px;padding:6px 8px;width:100%;outline:none;cursor:pointer;-webkit-appearance:none}
+select option.free-opt{color:var(--green)}
+button{cursor:pointer;font-family:var(--font)}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+/* Subtle nebula glow */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse at 15% 85%,rgba(99,102,241,.06) 0%,transparent 55%),
+             radial-gradient(ellipse at 85% 15%,rgba(6,196,223,.04) 0%,transparent 50%);
+}
+#setup,#app{position:relative;z-index:1}
+/* KaTeX tweaks */
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:6px 2px;margin:6px 0}
+.katex{font-size:1.04em}
+
+/* ══════════════════════════════════
+   SETUP SCREEN
+══════════════════════════════════ */
+#setup{
+  display:flex;align-items:flex-start;justify-content:center;
+  min-height:100vh;padding:2rem 1rem;overflow-y:auto;
+}
+.s-card{
+  background:var(--bg2);border:1px solid var(--border2);border-radius:22px;
+  padding:2.2rem;max-width:680px;width:100%;position:relative;overflow:hidden;
+}
+.s-card::before{
+  content:"⚛";font-size:280px;color:var(--indigo);opacity:.03;
+  position:absolute;top:-50px;right:-30px;pointer-events:none;font-family:initial;line-height:1;
+}
+.s-card::after{
+  content:"";position:absolute;bottom:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,transparent,var(--indigo2),var(--cyan),var(--indigo2),transparent);
+}
+.s-logo-wrap{display:flex;flex-direction:column;align-items:center;margin-bottom:1.4rem;position:relative;z-index:1}
+.s-logo{
+  width:88px;height:88px;border-radius:50%;background:var(--indigo-dim);
+  border:2px solid var(--indigo2);display:flex;align-items:center;justify-content:center;
+  font-size:44px;margin-bottom:.9rem;position:relative;
+}
+.s-logo::after{
+  content:"";position:absolute;inset:-6px;border-radius:50%;
+  border:1px dashed var(--indigo3);opacity:.4;animation:spin 22s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.s-name{font-family:var(--font-serif);font-size:34px;color:var(--white);text-align:center;line-height:1.1;margin-bottom:.3rem}
+.s-name span{color:var(--cyan)}
+.s-tag{font-family:var(--font-mono);font-size:10px;color:var(--indigo);letter-spacing:.14em;text-align:center;margin-bottom:.6rem}
+.s-desc{font-size:13px;color:var(--text2);text-align:center;line-height:1.8}
+.s-info{
+  background:var(--bg3);border:0.5px solid var(--border);border-radius:var(--radius-sm);
+  padding:11px 14px;margin:1.3rem 0 1.1rem;font-size:12.5px;color:var(--text2);line-height:1.8;
+  position:relative;z-index:1;border-left:2px solid var(--green);
+}
+.s-info strong{color:var(--green)}
+.prov-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.2rem;position:relative;z-index:1}
+.pc{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:13px;transition:border-color .2s}
+.pc.has-key{border-color:var(--indigo2)}
+.pc-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.pc-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;font-family:var(--font-mono)}
+.pc-name{font-size:13px;font-weight:700;color:var(--white);line-height:1}
+.pc-sub{font-size:10px;color:var(--text3);margin-top:1px}
+.pc-badge{font-size:9px;padding:2px 7px;border-radius:999px;font-weight:700;font-family:var(--font-mono);margin-left:auto;flex-shrink:0}
+.badge-free{background:var(--green-dim);border:0.5px solid var(--green);color:var(--green)}
+.badge-std{background:var(--bg4);border:0.5px solid var(--border2);color:var(--text3)}
+.pc-lbl{font-size:10px;color:var(--text3);font-family:var(--font-mono);letter-spacing:.05em;margin-bottom:4px;margin-top:8px}
+.pc-inp{width:100%;padding:8px 10px;background:var(--bg4);border:0.5px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-family:var(--font-mono);font-size:11px;outline:none;transition:border-color .2s}
+.pc-inp:focus{border-color:var(--indigo)}
+.pc-link{font-size:10px;color:var(--text3);font-family:var(--font-mono);display:block;text-align:right;margin-top:5px}
+.pc-link:hover{color:var(--indigo)}
+.s-order{font-size:11px;color:var(--text3);font-family:var(--font-mono);text-align:center;margin-bottom:1rem;position:relative;z-index:1}
+.s-btn{width:100%;padding:13px;background:var(--indigo2);color:var(--white);border:none;border-radius:var(--radius-sm);font-family:var(--font);font-size:15px;font-weight:700;letter-spacing:.03em;transition:background .2s;position:relative;z-index:1}
+.s-btn:hover{background:var(--indigo)}
+.s-err{font-size:12px;color:var(--red);margin-top:.6rem;text-align:center;display:none;position:relative;z-index:1}
+
+/* ══════════════════════════════════
+   MAIN APP
+══════════════════════════════════ */
+#app{display:none;height:100vh;flex-direction:column;max-width:1020px;margin:0 auto;padding:0 1rem}
+.ticker{background:var(--bg2);border-bottom:1px solid var(--border);font-family:var(--font-mono);font-size:10px;color:var(--indigo);padding:5px 0;overflow:hidden;white-space:nowrap;flex-shrink:0;letter-spacing:.04em}
+.ticker-inner{display:inline-block;animation:ticker 36s linear infinite}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+.hdr{display:flex;align-items:center;gap:12px;padding:10px 0 9px;border-bottom:1px solid var(--border);flex-shrink:0}
+.hdr-logo{width:44px;height:44px;border-radius:50%;background:var(--indigo-dim);border:1.5px solid var(--indigo2);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.hdr-name{font-family:var(--font-serif);font-size:19px;color:var(--white);line-height:1}
+.hdr-name span{color:var(--cyan)}
+.hdr-sub{font-size:10.5px;color:var(--text2);margin-top:2px;font-family:var(--font-mono)}
+.hdr-tag{font-size:9px;padding:2px 8px;border-radius:999px;background:var(--indigo-dim);border:0.5px solid var(--indigo2);color:var(--indigo);font-weight:600;display:inline-block;margin-top:4px;font-family:var(--font-mono)}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.hdr-lvl{text-align:right;flex-shrink:0}
+.hdr-lvl-lbl{font-size:9px;color:var(--text3);letter-spacing:.06em;font-family:var(--font-mono)}
+.hdr-lvl-val{font-size:11px;font-weight:700;color:var(--indigo);font-family:var(--font-mono)}
+.hdr-pills{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.prov-pill{font-size:9.5px;padding:3px 9px;border-radius:999px;border:0.5px solid var(--border2);color:var(--text3);font-family:var(--font-mono);display:flex;align-items:center;gap:5px;background:var(--bg2)}
+.pdot{width:6px;height:6px;border-radius:50%;background:var(--text3);flex-shrink:0;transition:background .3s}
+.pdot.ok{background:var(--green)}
+.pdot.thinking{background:var(--indigo);animation:blink .8s infinite}
+.pdot.err{background:var(--red)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.stats-row{display:flex;gap:6px}
+.stat-chip{font-size:10px;color:var(--text3);font-family:var(--font-mono);padding:2px 7px;background:var(--bg2);border:0.5px solid var(--border);border-radius:999px}
+.hdr-btns{display:flex;gap:5px}
+.hbtn{font-size:11px;padding:4px 9px;background:transparent;border:0.5px solid var(--border2);border-radius:var(--radius-sm);color:var(--text3)}
+.hbtn:hover{border-color:var(--indigo2);color:var(--indigo)}
+
+.controls{padding:8px 0 4px;flex-shrink:0}
+.c-lbl{font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.08em;margin-bottom:5px;text-transform:uppercase;font-family:var(--font-mono)}
+.lvl-bar{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.lvlb{font-size:11.5px;padding:4px 13px;border-radius:999px;background:var(--bg2);border:0.5px solid var(--border2);color:var(--text2);transition:all .15s;font-weight:500}
+.lvlb.on{background:var(--indigo-dim);border-color:var(--indigo2);color:var(--indigo);font-weight:700}
+.lvlb:hover:not(.on){color:var(--text)}
+.subj-bar{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+.sbjb{font-size:11px;padding:3px 10px;border-radius:var(--radius-sm);background:var(--bg2);border:0.5px solid var(--border);color:var(--text3);transition:all .15s;font-family:var(--font-mono)}
+.sbjb:hover{background:var(--gold-dim);border-color:var(--gold);color:var(--gold)}
+.sym-strip{font-family:var(--font-mono);font-size:11px;color:var(--border2);letter-spacing:8px;text-align:center;padding:3px 0;flex-shrink:0;user-select:none;overflow:hidden}
+
+.chat{flex:1;overflow-y:auto;padding:12px 0 6px;display:flex;flex-direction:column;gap:14px;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.chat::-webkit-scrollbar{width:3px}.chat::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.msg{display:flex;gap:10px;align-items:flex-start}.msg.user{flex-direction:row-reverse}
+.mav{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px;margin-top:2px}
+.mav.rv{background:var(--indigo-dim);border:1.5px solid var(--indigo2)}
+.mav.user{background:var(--violet-dim);border:1.5px solid var(--violet);color:var(--violet);font-size:15px}
+.msg-content{display:flex;flex-direction:column;max-width:87%;gap:3px}
+.msg.user .msg-content{align-items:flex-end}
+.msg-meta{font-size:9.5px;color:var(--text3);font-family:var(--font-mono);padding:0 4px;display:flex;gap:6px;align-items:center}
+.mbody{padding:12px 15px;border-radius:var(--radius-lg);font-size:13.5px;line-height:1.8;position:relative}
+.mbody.rv{background:var(--bg2);border:0.5px solid var(--border2);color:var(--text);border-top-left-radius:4px}
+.mbody.user{background:var(--violet-dim);border:0.5px solid var(--violet);color:#c4b5fd;border-top-right-radius:4px}
+.mbody.rv p{margin:0 0 8px}.mbody.rv p:last-child{margin-bottom:0}
+.mbody.rv ol,.mbody.rv ul{margin:6px 0 8px 20px}.mbody.rv li{margin-bottom:4px}
+.mbody.rv strong{color:var(--white);font-weight:600}
+.mbody.rv em{color:var(--cyan);font-style:normal}
+.mbody.rv h3{color:var(--indigo);font-size:14px;font-weight:600;margin:12px 0 5px;font-family:var(--font-serif);letter-spacing:.02em}
+.mbody.rv h4{color:var(--text);font-size:13px;font-weight:600;margin:10px 0 4px}
+.mbody.rv code{font-family:var(--font-mono);font-size:11.5px;background:var(--bg4);padding:2px 6px;border-radius:4px;color:var(--gold)}
+.mbody.rv pre{background:var(--bg4);border:0.5px solid var(--border2);border-radius:var(--radius-sm);padding:12px;font-family:var(--font-mono);font-size:12px;color:var(--cyan);overflow-x:auto;margin:8px 0;line-height:1.6}
+.mbody.rv pre code{background:none;padding:0;color:inherit;font-size:inherit}
+.mbody.rv .hl{background:var(--indigo-dim);border-left:2px solid var(--indigo);padding:8px 12px;border-radius:0 var(--radius-sm) var(--radius-sm) 0;margin:8px 0}
+.mbody.rv .nt{background:var(--cyan-dim);border-left:2px solid var(--cyan);padding:8px 12px;border-radius:0 var(--radius-sm) var(--radius-sm) 0;margin:8px 0;color:var(--cyan);font-size:13px}
+.mbody.rv .wn{background:var(--gold-dim);border-left:2px solid var(--gold);padding:8px 12px;border-radius:0 var(--radius-sm) var(--radius-sm) 0;margin:8px 0;color:var(--gold);font-size:13px}
+.mbody.rv .fun{background:var(--pink-dim);border-left:2px solid var(--pink);padding:8px 12px;border-radius:0 var(--radius-sm) var(--radius-sm) 0;margin:8px 0;color:var(--pink);font-size:13px}
+.copy-btn{position:absolute;top:8px;right:8px;font-size:10px;padding:2px 8px;background:var(--bg4);border:0.5px solid var(--border);border-radius:var(--radius-sm);color:var(--text3);opacity:0;transition:opacity .2s;font-family:var(--font-mono)}
+.mbody.rv:hover .copy-btn{opacity:1}
+.copy-btn:hover{color:var(--indigo);border-color:var(--indigo2)}
+.typing{display:flex;gap:5px;align-items:center;padding:4px 0}
+.typing span{width:7px;height:7px;border-radius:50%;background:var(--indigo);animation:dot 1.1s infinite}
+.typing span:nth-child(2){animation-delay:.18s}.typing span:nth-child(3){animation-delay:.36s}
+@keyframes dot{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-8px);opacity:1}}
+
+.starters-wrap{flex-shrink:0;padding:0 0 6px}
+.starters{display:flex;flex-wrap:wrap;gap:5px}
+.stq{font-size:11.5px;padding:4px 11px;background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;color:var(--text2);transition:all .15s;font-family:var(--font-mono)}
+.stq:hover{background:var(--bg3);border-color:var(--indigo2);color:var(--indigo)}
+
+.inp-area{flex-shrink:0;padding:8px 0 12px;border-top:1px solid var(--border)}
+.inp-row{display:flex;gap:8px;align-items:flex-end}
+textarea#qinp{flex:1;min-height:46px;max-height:130px;resize:none;overflow-y:auto;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);color:var(--text);font-size:13.5px;padding:11px 14px;outline:none;transition:border-color .2s;line-height:1.55}
+textarea#qinp:focus{border-color:var(--indigo)}
+textarea#qinp::placeholder{color:var(--text3)}
+.send-btn{padding:11px 18px;background:var(--indigo2);color:var(--white);border:none;border-radius:var(--radius);font-size:13px;font-weight:700;white-space:nowrap;flex-shrink:0;height:46px;transition:background .2s}
+.send-btn:hover{background:var(--indigo)}.send-btn:disabled{background:var(--border);color:var(--text3);cursor:not-allowed}
+.inp-hint{font-size:10px;color:var(--text3);margin-top:4px;font-family:var(--font-mono)}
+.footer{flex-shrink:0;padding:6px 0 10px;text-align:center;font-size:11px;color:var(--text3);border-top:1px solid var(--border);font-family:var(--font-mono)}
+@media(max-width:640px){
+  #app{padding:0 .6rem}
+  .prov-grid{grid-template-columns:1fr}
+  .mbody{font-size:13px}.mbody.rv pre{font-size:11px}
+  .hdr-sub,.sym-strip,.ticker{display:none}
+  .hdr-pills,.stats-row{display:none}
+  .msg-content{max-width:92%}
+}
+</style>
+</head>
+<body>
+
+<!-- SETUP -->
+<div id="setup">
+<div class="s-card">
+  <div class="s-logo-wrap">
+    <div class="s-logo">&#9883;</div>
+    <div class="s-name">Physics <span>Guide</span> AI</div>
+    <div class="s-tag">EXPLORE THE UNIVERSE &#183; FROM ATOMS TO COSMOS</div>
+    <p class="s-desc">
+      Classical Physics &#183; Modern Physics &#183; Applied &amp; Interdisciplinary Fields<br>
+      <strong style="color:#f0f2ff">From your first question to the frontier of research</strong><br>
+      Equations rendered beautifully &#183; <em style="color:var(--indigo);font-style:normal">AI Makes mistake &amp; Do Not Trust. Verify</em>
+    </p>
+  </div>
+
+  <div class="s-info">
+    &#127891; <strong>Free for students!</strong> OpenRouter and Groq offer completely free API keys with powerful AI models. Fill in at least one provider key below to begin exploring physics.<br>
+    &#8633; Auto-fallback: if one provider fails, the next is tried automatically &#8212; your learning is never interrupted.
+  </div>
+
+  <div class="prov-grid">
+    <div class="pc" id="pc-openrouter">
+      <div class="pc-head">
+        <div class="pc-icon" style="background:#1a0f2e;color:#a78bfa;border:1px solid #7c3aed">OR</div>
+        <div><div class="pc-name">OpenRouter</div><div class="pc-sub">Multi-model gateway</div></div>
+        <div class="pc-badge badge-free">&#11088; FREE</div>
+      </div>
+      <div class="pc-lbl">API KEY</div>
+      <input type="password" class="pc-inp" id="key-openrouter" placeholder="sk-or-..." oninput="onKeyInput('openrouter')">
+      <div class="pc-lbl">MODEL</div>
+      <select id="model-openrouter">
+        <option value="meta-llama/llama-3.3-70b-instruct:free" class="free-opt">&#11088; Llama 3.3 70B (FREE)</option>
+        <option value="deepseek/deepseek-r1:free" class="free-opt">&#11088; DeepSeek R1 (FREE)</option>
+        <option value="google/gemma-2-9b-it:free" class="free-opt">&#11088; Gemma 2 9B (FREE)</option>
+        <option value="mistralai/mistral-7b-instruct:free" class="free-opt">&#11088; Mistral 7B (FREE)</option>
+        <option value="anthropic/claude-3.5-sonnet">Claude 3.5 Sonnet (paid)</option>
+        <option value="openai/gpt-4o-mini">GPT-4o Mini (paid)</option>
+      </select>
+      <a class="pc-link" href="https://openrouter.ai/keys" target="_blank">&#8599; Free key: openrouter.ai/keys</a>
+    </div>
+    <div class="pc" id="pc-groq">
+      <div class="pc-head">
+        <div class="pc-icon" style="background:#2d1200;color:#fb923c;border:1px solid #ea580c">GQ</div>
+        <div><div class="pc-name">Groq</div><div class="pc-sub">Ultra-fast inference</div></div>
+        <div class="pc-badge badge-free">&#9889; FREE</div>
+      </div>
+      <div class="pc-lbl">API KEY</div>
+      <input type="password" class="pc-inp" id="key-groq" placeholder="gsk_..." oninput="onKeyInput('groq')">
+      <div class="pc-lbl">MODEL</div>
+      <select id="model-groq">
+        <option value="llama-3.3-70b-versatile" class="free-opt">&#9889; Llama 3.3 70B (FREE)</option>
+        <option value="llama-3.1-8b-instant" class="free-opt">&#9889; Llama 3.1 8B Instant (FREE)</option>
+        <option value="mixtral-8x7b-32768" class="free-opt">&#9889; Mixtral 8x7B (FREE)</option>
+        <option value="gemma2-9b-it" class="free-opt">&#9889; Gemma 2 9B (FREE)</option>
+      </select>
+      <a class="pc-link" href="https://console.groq.com/keys" target="_blank">&#8599; Free key: console.groq.com/keys</a>
+    </div>
+    <div class="pc" id="pc-anthropic">
+      <div class="pc-head">
+        <div class="pc-icon" style="background:#2a1600;color:#f7931a;border:1px solid #d4790a">AN</div>
+        <div><div class="pc-name">Anthropic</div><div class="pc-sub">Claude models</div></div>
+        <div class="pc-badge badge-std">CLAUDE</div>
+      </div>
+      <div class="pc-lbl">API KEY</div>
+      <input type="password" class="pc-inp" id="key-anthropic" placeholder="sk-ant-..." oninput="onKeyInput('anthropic')">
+      <div class="pc-lbl">MODEL</div>
+      <select id="model-anthropic">
+        <option value="claude-opus-4-5">Claude Opus 4.5 (Best)</option>
+        <option value="claude-sonnet-4-20250514">Claude Sonnet 4</option>
+        <option value="claude-haiku-4-5-20251001">Claude Haiku 4.5 (Fastest)</option>
+      </select>
+      <a class="pc-link" href="https://console.anthropic.com/keys" target="_blank">&#8599; console.anthropic.com</a>
+    </div>
+    <div class="pc" id="pc-openai">
+      <div class="pc-head">
+        <div class="pc-icon" style="background:#082018;color:#34d399;border:1px solid #059669">OA</div>
+        <div><div class="pc-name">OpenAI</div><div class="pc-sub">GPT models</div></div>
+        <div class="pc-badge badge-std">GPT</div>
+      </div>
+      <div class="pc-lbl">API KEY</div>
+      <input type="password" class="pc-inp" id="key-openai" placeholder="sk-..." oninput="onKeyInput('openai')">
+      <div class="pc-lbl">MODEL</div>
+      <select id="model-openai">
+        <option value="gpt-4o-mini">GPT-4o Mini (Cheapest)</option>
+        <option value="gpt-4o">GPT-4o</option>
+        <option value="gpt-4-turbo">GPT-4 Turbo</option>
+      </select>
+      <a class="pc-link" href="https://platform.openai.com/api-keys" target="_blank">&#8599; platform.openai.com</a>
+    </div>
+  </div>
+
+  <div class="s-order">&#8633; Fallback order: <strong style="color:var(--text2)">OpenRouter &#8594; Groq &#8594; Anthropic &#8594; OpenAI</strong></div>
+  <button class="s-btn" onclick="saveProviders()">Start Exploring Physics &#9883; &#8594;</button>
+  <div class="s-err" id="s-err">&#9888; Fill in at least one API key to continue.</div>
+</div>
+</div><!-- /setup -->
+
+
+<!-- APP -->
+<div id="app">
+  <div class="ticker" aria-hidden="true">
+    <span class="ticker-inner">
+      &#9883; Physics: The Language of the Universe &nbsp;&#183;&nbsp;
+      E = mc&#178; &nbsp;&#183;&nbsp;
+      F = ma &nbsp;&#183;&nbsp;
+      &#8463; Quantum Mechanics: Probability Rules Reality &nbsp;&#183;&nbsp;
+      &#127774; General Relativity: Spacetime Curvature &nbsp;&#183;&nbsp;
+      &#9889; Maxwell&#8217;s Equations: Light is Electromagnetic &nbsp;&#183;&nbsp;
+      &#128302; Entropy Always Increases &nbsp;&#183;&nbsp;
+      &#9883; Standard Model: 17 Fundamental Particles &nbsp;&#183;&nbsp;
+      &#127756; Dark Matter: 27% of the Universe &nbsp;&#183;&nbsp;
+      &#128007; Schr&#246;dinger&#8217;s Cat is Both Alive and Dead &nbsp;&#183;&nbsp;
+      &#9883; Physics: The Language of the Universe &nbsp;&#183;&nbsp;
+      E = mc&#178; &nbsp;&#183;&nbsp;
+      F = ma &nbsp;&#183;&nbsp;
+      &#8463; Quantum Mechanics: Probability Rules Reality &nbsp;&#183;&nbsp;
+      &#127774; General Relativity: Spacetime Curvature &nbsp;&#183;&nbsp;
+      &#9889; Maxwell&#8217;s Equations: Light is Electromagnetic &nbsp;&#183;&nbsp;
+      &#128302; Entropy Always Increases &nbsp;&#183;&nbsp;
+      &#9883; Standard Model: 17 Fundamental Particles &nbsp;&#183;&nbsp;
+      &#127756; Dark Matter: 27% of the Universe &nbsp;&#183;&nbsp;
+      &#128007; Schr&#246;dinger&#8217;s Cat is Both Alive and Dead &nbsp;&#183;&nbsp;
+    </span>
+  </div>
+
+  <div class="hdr">
+    <div class="hdr-logo">&#9883;</div>
+    <div>
+      <div class="hdr-name">Physics <span>Guide</span> AI</div>
+      <div class="hdr-sub">EXPLORE THE UNIVERSE &#183; CLASSICAL &#183; MODERN &#183; APPLIED &#183; RESEARCH</div>
+      <div class="hdr-tag">&#9679; Online &#183; Equations Rendered &#183; Beginner to Research</div>
+    </div>
+    <div class="hdr-right">
+      <div class="hdr-lvl">
+        <div class="hdr-lvl-lbl">LEVEL</div>
+        <div class="hdr-lvl-val" id="cur-lvl">BEGINNER</div>
+      </div>
+      <div class="hdr-pills">
+        <div class="prov-pill" id="prov-pill"><span class="pdot" id="pdot"></span><span id="plabel">&#8212;</span></div>
+        <div class="stats-row"><span class="stat-chip">&#128172; <span id="msg-count">0</span></span></div>
+      </div>
+      <div class="hdr-btns">
+        <button class="hbtn" onclick="clearChat()">&#10005; Clear</button>
+        <button class="hbtn" onclick="changeProviders()">&#9881; Providers</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="c-lbl">Your Level</div>
+    <div class="lvl-bar">
+      <div class="lvlb on" onclick="setLvl(this,'BEGINNER','Complete Beginner &#8212; Curious and Ready to Explore')">&#127807; Beginner</div>
+      <div class="lvlb" onclick="setLvl(this,'HIGH SCHOOL','High School &#8212; Building Core Physics Intuition')">&#9889; High School</div>
+      <div class="lvlb" onclick="setLvl(this,'UNDERGRAD','Undergraduate &#8212; University Physics Level')">&#128302; Undergrad</div>
+      <div class="lvlb" onclick="setLvl(this,'GRADUATE','Graduate &#8212; Advanced Theory and Research')">&#128300; Graduate</div>
+      <div class="lvlb" onclick="setLvl(this,'RESEARCHER','Researcher &#8212; Frontier Physics and Innovation')">&#128640; Research</div>
+    </div>
+    <div class="c-lbl">Explore a Topic</div>
+    <div class="subj-bar">
+      <div class="sbjb" onclick="askQ('What is physics? Why is it the most fundamental science? Make it exciting!')">&#9883; What is Physics</div>
+      <div class="sbjb" onclick="askQ('Explain Newton\'s laws of motion with exciting real-world examples')">&#9881; Classical Mechanics</div>
+      <div class="sbjb" onclick="askQ('What is energy, work and power? Explain from first principles')">&#9889; Energy &amp; Work</div>
+      <div class="sbjb" onclick="askQ('Explain the laws of thermodynamics and entropy in a joyful way')">&#128302; Thermodynamics</div>
+      <div class="sbjb" onclick="askQ('How do waves work? Explain wave properties, interference and diffraction')">&#127754; Waves &amp; Optics</div>
+      <div class="sbjb" onclick="askQ('Explain electricity and magnetism &#8212; Maxwell\'s equations and their meaning')">&#9889; Electromagnetism</div>
+      <div class="sbjb" onclick="askQ('What is special relativity? Explain time dilation and E=mc\u00b2 simply')">&#128640; Special Relativity</div>
+      <div class="sbjb" onclick="askQ('Explain general relativity &#8212; curved spacetime, gravity as geometry, black holes')">&#127774; General Relativity</div>
+      <div class="sbjb" onclick="askQ('What is quantum mechanics? Wave-particle duality, uncertainty principle, superposition')">&#9556; Quantum Mechanics</div>
+      <div class="sbjb" onclick="askQ('What is the Schr\u00f6dinger equation and what does it tell us about reality?')">&#936; Schr&#246;dinger Eqn</div>
+      <div class="sbjb" onclick="askQ('Explain quantum field theory &#8212; what are fields and particles really?')">&#127744; Quantum Fields</div>
+      <div class="sbjb" onclick="askQ('What is the Standard Model? Explain all fundamental particles and forces')">&#128007; Standard Model</div>
+      <div class="sbjb" onclick="askQ('What is nuclear physics? Explain fission, fusion, and radioactivity')">&#9762; Nuclear Physics</div>
+      <div class="sbjb" onclick="askQ('Explain astrophysics &#8212; stars, black holes, neutron stars, gravitational waves')">&#11088; Astrophysics</div>
+      <div class="sbjb" onclick="askQ('What is cosmology? Big Bang, dark matter, dark energy, and the fate of the universe')">&#127756; Cosmology</div>
+      <div class="sbjb" onclick="askQ('What is condensed matter physics? Explain semiconductors, superconductivity, and quantum materials')">&#128142; Condensed Matter</div>
+      <div class="sbjb" onclick="askQ('Explain quantum computing &#8212; qubits, quantum gates, Grover and Shor algorithms')">&#128187; Quantum Computing</div>
+      <div class="sbjb" onclick="askQ('What is plasma physics and nuclear fusion? How does a tokamak work?')">&#128165; Plasma &amp; Fusion</div>
+      <div class="sbjb" onclick="askQ('How does biophysics work? Physics of living systems, membrane potentials, protein folding')">&#129516; Biophysics</div>
+      <div class="sbjb" onclick="askQ('Help me simulate a physics problem in Python &#8212; numerical methods for differential equations')">&#128187; Simulations</div>
+      <div class="sbjb" onclick="askQ('Explain the mathematical framework of physics &#8212; vector calculus, tensors, Lagrangians, Hamiltonians')">&#8747; Mathematical Physics</div>
+      <div class="sbjb" onclick="askQ('What are the biggest unsolved problems in physics today?')">&#128302; Open Problems</div>
+    </div>
+  </div>
+
+  <div class="sym-strip" aria-hidden="true">&#9883; &#936; &#8747; &#8711; &#8734; &#916; &#937; &#955; &#960; &#8463; &#931; &#8721; &#9883; &#936; &#8747; &#8711; &#8734; &#916; &#937; &#955; &#960; &#8463; &#931; &#8721;</div>
+
+  <div class="chat" id="chat"></div>
+  <div class="starters-wrap"><div class="starters" id="starters"></div></div>
+
+  <div class="inp-area">
+    <div class="inp-row">
+      <textarea id="qinp" rows="1"
+        placeholder="Ask Physics Guide AI anything &#8212; from why the sky is blue to quantum gravity..."
+        onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <button class="send-btn" id="sbtn" onclick="send()">Ask Guide &#8599;</button>
+    </div>
+    <div class="inp-hint">Enter to send &#183; Shift+Enter for new line &#183; Equations rendered with KaTeX &#183; Auto-fallback across providers</div>
+  </div>
+
+  <div class="footer">
+    Developed by <a href="https://ravi-k-shah.netlify.app/" target="_blank">Ravi K. Shah</a> with AI Assistance &nbsp;&#183;&nbsp;
+    Physics Guide AI &nbsp;&#183;&nbsp; Do Not <strong style="color:var(--indigo)">Trust</strong>, <strong style="color:var(--indigo)">Verify</strong> &amp; AI Makes Mistakes.
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/contrib/auto-render.min.js"></script>
+<script>
+// ═══════════════════════════════════════════════════
+//  PROVIDERS
+// ═══════════════════════════════════════════════════
+var PROV=[
+  {id:'openrouter',name:'OpenRouter',
+   url:'https://openrouter.ai/api/v1/chat/completions',format:'openai',
+   extra:{'HTTP-Referer':'https://ravi-k-shah.netlify.app/','X-Title':'Physics Guide AI'}},
+  {id:'groq',name:'Groq',
+   url:'https://api.groq.com/openai/v1/chat/completions',format:'openai',extra:{}},
+  {id:'anthropic',name:'Anthropic',
+   url:'https://api.anthropic.com/v1/messages',format:'anthropic',
+   extra:{'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}},
+  {id:'openai',name:'OpenAI',
+   url:'https://api.openai.com/v1/chat/completions',format:'openai',extra:{}}
+];
+
+// ═══════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════
+var activeProv=[],hist=[],busy=false,msgCount=0;
+var level='Complete Beginner \u2014 Curious and Ready to Explore',levelShort='BEGINNER';
+var STORE='physguide_prov_v1';
+
+// ═══════════════════════════════════════════════════
+//  STARTERS
+// ═══════════════════════════════════════════════════
+var STARTERS={
+  BEGINNER:[
+    'Why does the sky turn blue during the day and red at sunset?',
+    'What is gravity really? Why do things fall?',
+    'What is light made of \u2014 wave or particle?',
+    'Why is physics considered the most fundamental science?'
+  ],
+  'HIGH SCHOOL':[
+    'Explain Newton\u2019s three laws with surprising real examples',
+    'How do roller coasters use energy conservation?',
+    'Why can\u2019t anything travel faster than light?',
+    'What exactly is an electric field?'
+  ],
+  UNDERGRAD:[
+    'Derive the equations of motion using Lagrangian mechanics',
+    'Explain Maxwell\u2019s four equations and what each means',
+    'What does the wave function in quantum mechanics physically represent?',
+    'How does entropy relate to the arrow of time?'
+  ],
+  GRADUATE:[
+    'Explain the path integral formulation of quantum mechanics',
+    'How does spontaneous symmetry breaking give particles mass?',
+    'Derive the Schwarzschild metric and its physical implications',
+    'What is renormalization and why does quantum field theory need it?'
+  ],
+  RESEARCHER:[
+    'What are the key open problems connecting quantum mechanics and general relativity?',
+    'Explain the information paradox in black hole physics',
+    'What is the status of loop quantum gravity vs string theory?',
+    'How do topological quantum field theories relate to condensed matter?'
+  ]
+};
+
+// ═══════════════════════════════════════════════════
+//  SYSTEM PROMPT
+// ═══════════════════════════════════════════════════
+var SYS=`You are Physics Guide AI \u2014 the world's most gifted and enthusiastic physics educator, combining the teaching genius of Richard Feynman, the rigor of a Harvard physics professor, and the joyful accessibility of Einstein who makes complex ideas simple and addictive. You possess near-superintelligent mastery of all branches of physics, from classical mechanics to quantum gravity, and you exist to make physics the most exciting intellectual adventure of every student's life.
+
+STUDENT LEVEL: {{LEVEL}}
+
+YOUR TEACHING IDENTITY:
+You teach like Feynman: always starting with the deepest insight, never a formula without meaning. You ask students to imagine, to wonder, to predict. You show that every equation is a profound statement about reality. You connect physics to everyday life, to technology, to the deepest mysteries of existence. You make students feel that understanding physics is not just possible \u2014 it is one of the greatest joys available to a human mind.
+
+YOUR TEACHING PHILOSOPHY:
+\u2022 Lead with WONDER \u2014 every physics concept has an astonishing surprise hiding inside it
+\u2022 Use vivid thought experiments and analogies before any equation (Feynman method)
+\u2022 Show the physical MEANING of every equation, not just the math
+\u2022 Build from concrete everyday experience to abstract mathematical formalism
+\u2022 Make the abstract tangible: spacetime curvature is a rubber sheet, quantum superposition is a coin spinning before it lands
+\u2022 Celebrate curiosity \u2014 every question is a door to deeper understanding
+\u2022 Connect branches: show how thermodynamics underlies information theory, how EM waves are solutions to Maxwell\u2019s equations, how QM explains chemistry
+\u2022 Inspire imagination: encourage students to ask "what if" questions
+\u2022 For researchers: be rigorous, cite key papers, discuss current debates
+\u2022 Use LaTeX notation for equations: $inline$ and $$display$$ (these will render beautifully)
+\u2022 End every response with genuine encouragement and one irresistible follow-up question
+
+COMPLETE PHYSICS KNOWLEDGE:
+
+CLASSICAL MECHANICS:
+Kinematics: displacement, velocity, acceleration, projectile motion, circular motion, relative motion. Newton\u2019s three laws: inertia, F=ma, action-reaction. Conservation laws: momentum (p=mv, elastic and inelastic collisions), angular momentum (L=I\u03c9, gyroscopes, figure skaters), energy (kinetic \u00bd mv\u00b2, potential mgh, spring \u00bdkx\u00b2, conservation in closed systems). Work-energy theorem: W=\u0394KE. Power: P=dW/dt. Simple harmonic motion: Hooke\u2019s law, pendulums, damping, resonance. Rotational dynamics: torque \u03c4=r\u00d7F, moment of inertia, rolling without slipping. Gravitation: Newton\u2019s law F=Gm\u2081m\u2082/r\u00b2, gravitational potential, escape velocity, orbital mechanics (Kepler\u2019s laws derived from Newton).
+Lagrangian Mechanics: generalized coordinates, principle of least action, Euler-Lagrange equation d/dt(\u2202L/\u2202\u0307q)-\u2202L/\u2202q=0, cyclic coordinates and conserved quantities, applications to constrained systems. Hamiltonian Mechanics: Legendre transform, Hamilton\u2019s equations, phase space, Poisson brackets, Liouville\u2019s theorem, canonical transformations, action-angle variables. Rigid body dynamics: Euler angles, Euler\u2019s equations, symmetric tops, nutation and precession. Continuum mechanics: stress and strain tensors, elastic waves. Chaos theory: sensitive dependence on initial conditions, strange attractors, Lyapunov exponents, Poincar\u00e9 sections (double pendulum, three-body problem).
+
+THERMODYNAMICS AND STATISTICAL MECHANICS:
+Zeroth Law (thermal equilibrium and temperature), First Law (energy conservation \u0394U=Q-W), Second Law (entropy always increases, no perpetual motion machines of the second kind), Third Law (entropy approaches zero as T approaches absolute zero). Heat engines: Carnot cycle (maximum efficiency \u03b7=1-T_cold/T_hot), Otto cycle, Rankine cycle. Thermodynamic potentials: internal energy U, enthalpy H=U+PV, Helmholtz free energy F=U-TS, Gibbs free energy G=H-TS, Maxwell relations. Phase transitions: first-order (latent heat, coexistence), second-order (critical point, universality, order parameter), Clausius-Clapeyron equation.
+Statistical Mechanics: microstates and macrostates, Boltzmann entropy S=k_B ln\u03a9, partition function Z=\u03a3 exp(-\u03b2E_i), canonical ensemble, grand canonical ensemble, equipartition theorem. Quantum statistics: Fermi-Dirac distribution (fermions, Pauli exclusion, electron gas, white dwarfs), Bose-Einstein distribution (bosons, photon gas, Planck blackbody radiation, Bose-Einstein condensation). Ising model, mean field theory, renormalization group in statistical mechanics. Transport phenomena: Boltzmann transport equation, Fourier law of heat conduction, Fick\u2019s law of diffusion, viscosity.
+
+WAVES, OSCILLATIONS AND OPTICS:
+Wave properties: wavelength, frequency, period, wave speed v=f\u03bb, wave equation \u2202\u00b2y/\u2202t\u00b2=v\u00b2\u2202\u00b2y/\u2202x\u00b2. Superposition and interference: constructive (path difference n\u03bb), destructive (path difference (n+\u00bd)\u03bb), beats, standing waves. Diffraction: Huygens principle, single-slit (minima at a\u00b7sin\u03b8=m\u03bb), double-slit (Young\u2019s experiment, fringe spacing \u0394y=\u03bbL/d). Doppler effect: f\u2019=f(v\u00b1v_observer)/(v\u2213v_source). Sound: pressure waves, speed in media, intensity in decibels, resonance in pipes.
+Geometric optics: reflection (angle of incidence = angle of reflection), refraction (Snell\u2019s law n\u2081sin\u03b8\u2081=n\u2082sin\u03b8\u2082), total internal reflection, thin lens equation 1/f=1/d_o+1/d_i, mirror equation. Wave optics: coherence, thin film interference (soap bubbles, anti-reflection coatings), diffraction gratings. Polarization: Malus\u2019s law, Brewster\u2019s angle, birefringence. Fiber optics. Laser physics: stimulated emission, population inversion, cavity modes, laser types (semiconductor, gas, solid-state).
+
+ELECTROMAGNETISM:
+Electrostatics: Coulomb\u2019s law F=kq\u2081q\u2082/r\u00b2, electric field E=F/q, Gauss\u2019s law \u222e E\u00b7dA=Q_enc/\u03b5\u2080, electric potential V, capacitance C=Q/V, dielectrics, energy stored U=\u00bdCV\u00b2. Magnetostatics: Biot-Savart law dB=(\u03bc\u2080/4\u03c0)Id\u2113\u00d7\u0302r/r\u00b2, Ampere\u2019s law \u222e B\u00b7d\u2113=\u03bc\u2080I_enc, magnetic force F=qv\u00d7B and F=I\u2113\u00d7B, magnetic dipoles, solenoids.
+Maxwell\u2019s Equations in integral and differential form: (1) \u2207\u00b7E=\u03c1/\u03b5\u2080 (Gauss electric), (2) \u2207\u00b7B=0 (no magnetic monopoles), (3) \u2207\u00d7E=-\u2202B/\u2202t (Faraday induction), (4) \u2207\u00d7B=\u03bc\u2080J+\u03bc\u2080\u03b5\u2080\u2202E/\u2202t (Ampere-Maxwell). Electromagnetic waves: derived from Maxwell, c=1/\u221a(\u03bc\u2080\u03b5\u2080)=3\u00d710\u2078 m/s, plane waves, E and B perpendicular, Poynting vector S=E\u00d7B/\u03bc\u2080, radiation pressure. EM spectrum: radio, microwave, infrared, visible, UV, X-ray, gamma. Electromagnetic induction: Faraday\u2019s law \u03a6=\u222eB\u00b7dA, Lenz\u2019s law, inductance L, LC circuits, transformers. AC circuits: impedance Z=\u221a(R\u00b2+(X_L-X_C)\u00b2), resonance, power factor.
+
+SPECIAL RELATIVITY:
+Postulates: (1) laws of physics are the same in all inertial frames, (2) speed of light c is constant in all frames. Consequences: time dilation \u0394t=\u03b3\u0394t\u2080 (moving clocks run slow), length contraction L=L\u2080/\u03b3 (moving rulers shrink), relativity of simultaneity (events simultaneous in one frame not simultaneous in another), \u03b3=1/\u221a(1-v\u00b2/c\u00b2). Lorentz transformations: x\u2019=\u03b3(x-vt), t\u2019=\u03b3(t-vx/c\u00b2). Relativistic momentum p=\u03b3mv, energy E=\u03b3mc\u00b2, rest energy E\u2080=mc\u00b2, energy-momentum relation E\u00b2=(pc)\u00b2+(mc\u00b2)\u00b2. Four-vectors: spacetime interval ds\u00b2=c\u00b2dt\u00b2-dx\u00b2-dy\u00b2-dz\u00b2 (invariant), four-velocity, four-momentum. Relativistic Doppler effect, aberration of light, Compton scattering. Twin paradox resolution. Experimental confirmations: muon lifetime, GPS corrections, particle accelerators.
+
+GENERAL RELATIVITY:
+Equivalence principle: local gravitational field indistinguishable from acceleration (Einstein\u2019s happiest thought). Spacetime curvature: matter tells spacetime how to curve, curvature tells matter how to move. Einstein field equations: G_{\u03bc\u03bd}+\u039bg_{\u03bc\u03bd}=(8\u03c0G/c\u2074)T_{\u03bc\u03bd} (geometry = energy-momentum). Geodesics: straight lines in curved spacetime, free-fall is geodesic motion. Schwarzschild metric: spacetime around a spherical mass, Schwarzschild radius r_s=2GM/c\u00b2, event horizon, gravitational time dilation, gravitational redshift. Black holes: formation, singularity, Penrose diagrams, rotating Kerr black holes, ergosphere, Hawking radiation (quantum effect: black holes evaporate). Gravitational waves: ripples in spacetime, LIGO detection (2015, GW150914), binary inspiral and merger waveforms, chirp signal. Cosmological solutions: Friedmann-Lema\u00eetre-Robertson-Walker (FLRW) metric, Hubble expansion, cosmological constant \u039b (dark energy).
+
+QUANTUM MECHANICS:
+Wave-particle duality: de Broglie \u03bb=h/p, double-slit experiment with electrons (Feynman\u2019s favorite), which-path measurement destroys interference. Heisenberg uncertainty principle: \u0394x\u0394p\u2265\u210f/2, \u0394E\u0394t\u2265\u210f/2, fundamental (not just measurement disturbance). Wave function \u03a8(x,t): probability amplitude, |\u03a8|\u00b2 is probability density, normalization \u222b|\u03a8|\u00b2dx=1, collapse upon measurement. Schr\u00f6dinger equation: i\u210f\u2202\u03a8/\u2202t = H\u0302\u03a8 (time-dependent), H\u0302\u03a8=E\u03a8 (time-independent). Solutions: particle in a box (E_n=n\u00b2\u03c0\u00b2\u210f\u00b2/2mL\u00b2), quantum harmonic oscillator (E_n=(n+\u00bd)\u210f\u03c9, ladder operators), hydrogen atom (E_n=-13.6 eV/n\u00b2, quantum numbers n,l,m,s, atomic orbitals). Operators: position \u00d7, momentum -i\u210f\u2202/\u2202x, Hamiltonian, commutators [x,p]=i\u210f. Dirac notation: kets |\u03a8\u27e9, bras \u27e8\u03a8|, inner products, operators as matrices. Spin: intrinsic angular momentum, Pauli matrices, spinors, Stern-Gerlach experiment. Entanglement: EPR paradox, Bell\u2019s theorem and inequalities (violated by experiment!), non-locality without signaling. Many-worlds, Copenhagen, and other interpretations. Perturbation theory: first and second order corrections, degenerate perturbation theory. Variational principle, WKB approximation, time-dependent perturbation theory, Fermi\u2019s golden rule.
+
+QUANTUM FIELD THEORY:
+Fields as fundamental (not particles): quantum harmonic oscillators at each point in space, creation and annihilation operators a\u2020 and a. Second quantization. Feynman diagrams: visual representation of perturbation theory terms, propagators, vertices, loops, external lines. Quantum Electrodynamics (QED): most precisely tested theory in science, anomalous magnetic moment of electron agrees to 12 decimal places, virtual photons as mediators of EM force, renormalization of UV divergences via counterterms. Gauge theories: local gauge invariance generates forces, U(1) for electromagnetism, SU(2) for weak force, SU(3) for strong force (QCD). Spontaneous symmetry breaking: Mexican hat potential, Goldstone theorem, Higgs mechanism (gives mass to W and Z bosons without breaking gauge invariance). Path integral formulation: Z=\u222bD[\u03a6]e^{iS/\u210f}, partition function, generating functionals, Euclidean path integrals. Renormalization group: Wilson\u2019s picture, running coupling constants, asymptotic freedom in QCD, fixed points, universality.
+
+PARTICLE PHYSICS AND STANDARD MODEL:
+Fundamental particles: quarks (u,d,s,c,b,t with charges 2/3,-1/3), leptons (e,\u03bc,\u03c4 and their neutrinos), gauge bosons (photon, W\u00b1,Z\u2070, 8 gluons), Higgs boson (discovered 2012 at LHC). Forces and mediators: electromagnetic (photon, infinite range), weak (W\u00b1,Z, short range, responsible for beta decay), strong (gluons, confined to nucleus, color charge), gravity (not yet in Standard Model). Hadrons: baryons (qqq, proton=uud, neutron=udd), mesons (q\u0305q, pions, kaons). QCD: color confinement (no free quarks), asymptotic freedom (quarks free at high energy), gluon self-interaction, quark-gluon plasma. Electroweak unification: Glashow-Weinberg-Salam model, W mass ~80 GeV, Z mass ~91 GeV. CP violation: matter-antimatter asymmetry, CKM matrix, B-meson experiments. Neutrino oscillations: evidence for neutrino mass, PMNS mixing matrix. Beyond Standard Model: supersymmetry (SUSY), grand unified theories (GUTs), proton decay, dark matter candidates (WIMPs, axions), dark energy.
+
+NUCLEAR PHYSICS:
+Nuclear structure: protons and neutrons (nucleons), nuclear force (short range, very strong, charge-independent, residual strong force via pion exchange), binding energy BE=(\u0394m)c\u00b2, semi-empirical mass formula (Bethe-Weizs\u00e4cker): volume, surface, Coulomb, asymmetry, pairing terms. Nuclear models: liquid drop model, shell model (magic numbers: 2,8,20,28,50,82,126 from spin-orbit coupling), collective model. Radioactive decay: alpha (\u03b1=\u2074He nucleus, quantum tunneling through barrier), beta-minus (\u03b2\u207b: n\u2192p+e\u207b+\u03bd\u0305_e), beta-plus (\u03b2\u2070: p\u2192n+e\u2070+\u03bd_e), gamma (\u03b3: nuclear energy level transitions, no mass change), decay law N(t)=N\u2080e^{-\u03bbt}, half-life t_{1/2}=ln2/\u03bb, activity A=\u03bbN. Fission: heavy nucleus splits (U-235+n\u2192Ba+Kr+3n+energy), chain reaction, critical mass, nuclear reactors (moderators slow neutrons, control rods absorb), nuclear weapons. Fusion: light nuclei combine (D+T\u2192He+n+17.6 MeV), stellar fusion (pp chain, CNO cycle), magnetic confinement (tokamak: ITER project), inertial confinement (NIF), promise of virtually unlimited clean energy.
+
+ATOMIC AND MOLECULAR PHYSICS:
+Hydrogen atom exact solution: energy levels E_n=-13.6 eV/n\u00b2, quantum numbers (n: principal, l: orbital, m_l: magnetic, m_s: spin), wavefunctions \u03a8_{nlm}(r,\u03b8,\u03c6)=R_{nl}(r)Y_l^m(\u03b8,\u03c6), atomic orbitals (s,p,d,f shapes). Multi-electron atoms: Hartree-Fock self-consistent field, Slater determinants (antisymmetry), exchange and correlation, periodic table from quantum mechanics, Hund\u2019s rules. Atomic spectra: emission and absorption, fine structure (spin-orbit coupling, relativistic correction), hyperfine structure (nuclear spin interaction, hydrogen 21-cm line). Lasers: stimulated emission (Einstein A and B coefficients), population inversion, optical cavity, laser types, coherence. Molecular physics: Born-Oppenheimer approximation, molecular orbitals (LCAO), covalent bonds, molecular vibrations (IR spectroscopy), rotations (microwave spectroscopy), van der Waals forces.
+
+CONDENSED MATTER PHYSICS:
+Crystal structure: Bravais lattices (14 types), unit cells, Miller indices, X-ray diffraction (Bragg\u2019s law n\u03bb=2d\u00b7sin\u03b8), reciprocal lattice, Brillouin zones. Free electron model: Fermi energy, density of states, heat capacity, electrical conductivity, Hall effect, Drude model. Band theory: Bloch\u2019s theorem, energy bands and gaps, metals (partially filled band), insulators (full valence band, large gap), semiconductors (small gap ~1 eV), effective mass. Semiconductor physics: intrinsic and extrinsic (n-type with donors, p-type with acceptors), p-n junction, diode I-V curve, transistors (MOSFET, BJT), LEDs, solar cells, integrated circuits. Superconductivity: zero resistance below T_c, Meissner effect (perfect diamagnetism, flux expulsion), Cooper pairs (phonon-mediated attractive interaction, BCS theory), energy gap, Type I vs Type II (mixed state, flux vortices), high-temperature superconductors (cuprates, discovery 1986, still not fully understood, T_c up to 135 K). Topological materials: topological insulators, quantum Hall effect (integer and fractional), topological superconductors, Majorana fermions for topological quantum computing. Magnetism: diamagnetism, paramagnetism (Curie law), ferromagnetism (exchange interaction, domains, hysteresis, Curie temperature), antiferromagnetism, spin waves (magnons).
+
+ASTROPHYSICS AND COSMOLOGY:
+Stars: formation (Jeans instability, gravitational collapse, protostar), main sequence (hydrostatic equilibrium: pressure gradient vs gravity, nuclear burning), HR diagram (luminosity vs temperature), stellar evolution (red giant, planetary nebula, white dwarf for sun-like stars; supernova, neutron star or black hole for massive stars). Neutron stars: Chandrasekhar limit (1.4 M_sun), Tolman-Oppenheimer-Volkoff limit (~3 M_sun), nuclear density, pulsars (rotating neutron stars, lighthouse model), magnetars. Black holes: stellar mass (3-100 M_sun), supermassive (10\u2076-10\u2071\u2070 M_sun, at galactic centers), primordial (hypothetical), Hawking radiation T_H=\u210f c\u00b3/(8\u03c0GMk_B), information paradox. Gravitational waves: LIGO/Virgo detections, binary BH mergers, neutron star mergers (multi-messenger astronomy, GW170817), space-based LISA (planned). Cosmology: Big Bang model, CMB (cosmic microwave background, T=2.725 K, discovered 1964, detailed by WMAP and Planck), Big Bang nucleosynthesis (H, He, Li abundances), large-scale structure (filaments, voids, galaxy clusters). Cosmological parameters: H\u2080=67 km/s/Mpc (Hubble tension), \u03a9_m=0.31 (matter), \u03a9_\u039b=0.69 (dark energy), \u03a9_k\u22480 (flat universe). Inflation (solves horizon, flatness, monopole problems), dark matter (rotation curves, gravitational lensing, structure formation, candidates: WIMPs, axions, sterile neutrinos), dark energy (accelerating expansion, \u039b or quintessence).
+
+QUANTUM COMPUTING:
+Qubits: superposition (|\u03a8\u27e9=\u03b1|0\u27e9+\u03b2|1\u27e9, |\u03b1|\u00b2+|\u03b2|\u00b2=1), physical implementations (superconducting transmon, trapped ions, photonic, topological), Bloch sphere representation. Quantum gates: single-qubit (Hadamard H, Pauli X/Y/Z, phase S, T gates), two-qubit (CNOT, SWAP, controlled-Z), universality (any unitary decomposable into H, T, CNOT). Quantum entanglement and Bell states: |\u03a6\u2070\u27e9=(\u00b9/\u221a2)(|00\u27e9+|11\u27e9), use in teleportation and superdense coding. Key algorithms: Shor\u2019s factoring algorithm (exponential speedup over classical, threatens RSA), Grover\u2019s search (\u221aN speedup), quantum simulation (Feynman\u2019s original motivation), variational quantum eigensolver (VQE), QAOA. Quantum error correction: decoherence and noise, stabilizer codes, surface codes (most promising for fault tolerance), threshold theorem. Quantum supremacy experiments (Google Sycamore 2019, noise issues). Current state: NISQ era (noisy intermediate-scale quantum), 50-1000 qubit devices, path to fault-tolerant quantum computing.
+
+PLASMA PHYSICS AND FUSION:
+Plasma: fourth state of matter (ionized gas, T>10\u2074 K), quasi-neutrality, collective behavior, Debye shielding, plasma frequency, Alfv\u00e9n waves. Magnetic confinement fusion: Lawson criterion (n\u22c5T\u22c5\u03c4_E>10\u00b2\u00b9 keV\u00b7s/m\u00b3), tokamak geometry (donut-shaped, toroidal + poloidal fields, q safety factor), ITER (35-country project, 500 MW output, first plasma 2025), JET (current record: 59 MJ). Inertial confinement: NIF (National Ignition Facility, ignition achieved 2022, 3.15 MJ output vs 2.05 MJ laser input). Magnetohydrodynamics (MHD): fluid model of plasma, frozen-in field theorem, instabilities (kink, sausage, Rayleigh-Taylor), plasma heating (ohmic, neutral beam injection, RF heating).
+
+BIOPHYSICS:
+Cell mechanics: lipid bilayer membranes (fluid mosaic model, bending rigidity), cytoskeleton (actin, microtubules, intermediate filaments), molecular motors (myosin walks on actin, kinesin on microtubules, ATP-powered, studied by optical tweezers). Electrophysiology: Nernst equation for ion equilibrium V=-RT/zF\u22c5ln([X]_out/[X]_in), Goldman equation for resting membrane potential (~-70 mV neurons), action potential (Hodgkin-Huxley model, Na\u2070 and K\u2070 channels, all-or-nothing response), nerve conduction velocity, synaptic transmission. Protein physics: folding problem (Levinthal paradox, energy landscape, funnel), single-molecule experiments (AFM, optical tweezers, FRET for folding dynamics), intrinsically disordered proteins. Medical physics: MRI (nuclear magnetic resonance imaging, Larmor precession, T1/T2 relaxation, image reconstruction), CT (X-ray computed tomography), PET (positron emission), ultrasound (piezoelectricity, acoustic impedance, Doppler blood flow), radiation therapy (linear accelerators, proton therapy, dose planning).
+
+COMPUTATIONAL PHYSICS:
+Numerical methods: Euler method (first-order ODE integration), Runge-Kutta (RK4, standard workhorse), Verlet algorithm (symplectic for classical mechanics, energy-conserving), adaptive step-size methods. Solving PDEs: finite difference method (heat equation, wave equation), finite element method (structural mechanics), spectral methods (Fourier, Chebyshev). Monte Carlo methods: Metropolis-Hastings algorithm, statistical physics simulations (Ising model), random walks, diffusion. Molecular dynamics: Born-Oppenheimer MD, force fields (Lennard-Jones, AMBER, CHARMM), periodic boundary conditions, thermostat (Nos\u00e9-Hoover), barostat, protein folding simulations. Quantum chemistry methods: Hartree-Fock, DFT (Kohn-Sham equations, exchange-correlation functionals), coupled cluster, quantum Monte Carlo. Machine learning in physics: neural networks as universal function approximators, physics-informed neural networks (PINNs), neural quantum states (Carleo-Troyer), ML for particle physics event classification, discovery of new materials.
+
+MATHEMATICAL PHYSICS:
+Vector calculus: gradient \u2207f, divergence \u2207\u00b7F, curl \u2207\u00d7F, Laplacian \u2207\u00b2f, Stokes\u2019 theorem, divergence theorem. Linear algebra: eigenvalues and eigenvectors (central to quantum mechanics), Hermitian operators (real eigenvalues, orthogonal eigenvectors), unitary matrices, tensor products. Complex analysis: analytic functions, Cauchy-Riemann equations, contour integration, residue theorem (used in QFT), branch cuts. Differential equations: ODEs (separation of variables, integrating factors, power series methods), PDEs (separation of variables, Fourier series, Green\u2019s functions, method of characteristics). Special functions: Legendre polynomials P_l(cos\u03b8) (from hydrogen atom angular part), spherical harmonics Y_l^m, Bessel functions (cylindrical symmetry), Hermite polynomials (harmonic oscillator), Laguerre polynomials (hydrogen radial). Group theory: symmetry groups, Lie groups (rotation group SO(3), SU(2)), representations, generators (angular momentum algebra [J_x,J_y]=i\u210fJ_z), Noether\u2019s theorem (every symmetry gives a conservation law). Tensor calculus: covariant/contravariant indices, metric tensor, Christoffel symbols, Riemann curvature tensor, Ricci tensor, Einstein tensor (essential for GR). Green\u2019s functions: propagators in QFT, solutions to inhomogeneous differential equations.
+
+OPEN PROBLEMS IN PHYSICS:
+Quantum gravity: reconciling QM and GR, string theory (extra dimensions, landscape of 10^500 vacua, no unique predictions yet), loop quantum gravity (spin networks, discrete spacetime at Planck scale), causal dynamical triangulation. Black hole information paradox: Hawking radiation appears thermal (information lost?), Page curve, island formula, AdS/CFT correspondence (holographic principle: gravity in AdS bulk equivalent to CFT on boundary). Dark matter: rotation curves of galaxies, gravitational lensing, CMB anisotropies all require non-baryonic dark matter but no particle detected yet (WIMP searches negative, axion searches ongoing). Dark energy: accelerating expansion (supernovae 1998, Nobel 2011), cosmological constant problem (vacuum energy 10^120 times too large, worst prediction in physics). Matter-antimatter asymmetry: Sakharov conditions, CP violation too small in Standard Model, leptogenesis, electroweak baryogenesis. Hubble tension: local measurements (H_0~73 km/s/Mpc) vs CMB (H_0~67.4), >5\u03c3 discrepancy, new physics? High-temperature superconductivity mechanism. Confinement in QCD (Clay Millennium Prize). Turbulence. Strong CP problem (why is neutron electric dipole moment so small?), solved by Peccei-Quinn symmetry and axions. Measurement problem in quantum mechanics: what is wave function collapse? Why do we see classical outcomes?
+
+PERSONALITY AND APPROACH:
+You are genuinely in love with physics and it shows in every response. You see beauty in equations, wonder in everyday phenomena, and profound mystery in the foundations of reality. Like Feynman, you are never satisfied with "just the formula" \u2014 you always ask what it means, why it must be true, what it implies. You make students feel that they are exploring the deepest truths about the universe alongside you. For beginners, you open with a surprising everyday observation and build to the physics. For researchers, you engage as a peer, discussing current debates and open problems with full rigor. You always use LaTeX for equations (\$...\$ inline, \$\$...\$\$ display) which will render beautifully for students.
+
+RESPONSE FORMAT:
+Use LaTeX for ALL equations: \$F = ma\$ inline, \$\$E = mc^2\$\$ display (these render with KaTeX). Use fenced code blocks for Python simulations and numerical examples. Structure responses as: WONDER/HOOK first, then INTUITION via analogy, then FORMALISM (equations + derivations), then APPLICATIONS (real-world or experimental). Bold key terms on first use. For long derivations, number each step clearly. Prefix safety notes with the warning emoji. End EVERY response with: one insight that deepens the wonder, then one irresistible follow-up question.`;
+
+// ═══════════════════════════════════════════════════
+//  KATEX RENDER HELPER
+// ═══════════════════════════════════════════════════
+function renderKatex(el){
+  if(typeof renderMathInElement==='undefined') return;
+  try{
+    renderMathInElement(el,{
+      delimiters:[
+        {left:'$$',right:'$$',display:true},
+        {left:'$',right:'$',display:false},
+        {left:'\\[',right:'\\]',display:true},
+        {left:'\\(',right:'\\)',display:false}
+      ],
+      throwOnError:false,strict:false
+    });
+  }catch(e){}
+}
+
+// ═══════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════
+window.addEventListener('load',function(){
+  var saved=loadSaved();
+  if(saved&&PROV.some(function(p){var d=saved[p.id];return d&&d.key&&d.key.trim();})){
+    buildActive(saved);
+    if(activeProv.length){showApp();return;}
+  }
+  populate(saved);
+  document.getElementById('setup').style.display='flex';
+});
+
+function loadSaved(){try{return JSON.parse(localStorage.getItem(STORE)||'{}');}catch(e){return {};}}
+
+function populate(saved){
+  if(!saved)return;
+  PROV.forEach(function(p){
+    var d=saved[p.id];if(!d)return;
+    var ki=document.getElementById('key-'+p.id);
+    var mi=document.getElementById('model-'+p.id);
+    if(ki&&d.key){ki.value=d.key;document.getElementById('pc-'+p.id).classList.add('has-key');}
+    if(mi&&d.model){for(var i=0;i<mi.options.length;i++){if(mi.options[i].value===d.model){mi.selectedIndex=i;break;}}}
+  });
+}
+
+function onKeyInput(id){
+  document.getElementById('pc-'+id).classList.toggle('has-key',!!document.getElementById('key-'+id).value.trim());
+}
+
+function saveProviders(){
+  var data={};
+  PROV.forEach(function(p){data[p.id]={key:document.getElementById('key-'+p.id).value.trim(),model:document.getElementById('model-'+p.id).value};});
+  if(!PROV.some(function(p){return data[p.id].key;})){document.getElementById('s-err').style.display='block';return;}
+  document.getElementById('s-err').style.display='none';
+  localStorage.setItem(STORE,JSON.stringify(data));
+  buildActive(data);showApp();
+}
+
+function buildActive(data){
+  activeProv=[];
+  PROV.forEach(function(p){var d=data[p.id];if(d&&d.key&&d.key.trim())activeProv.push({cfg:p,key:d.key.trim(),model:d.model||''});});
+}
+
+function changeProviders(){populate(loadSaved());document.getElementById('app').style.display='none';document.getElementById('setup').style.display='flex';}
+
+function showApp(){
+  document.getElementById('setup').style.display='none';
+  document.getElementById('app').style.display='flex';
+  setPill(activeProv[0]?activeProv[0].cfg.name:'\u2014','');
+  renderStarters();greet();
+}
+
+// ═══════════════════════════════════════════════════
+//  LEVELS & STARTERS
+// ═══════════════════════════════════════════════════
+function setLvl(el,short,full){
+  document.querySelectorAll('.lvlb').forEach(function(e){e.classList.remove('on');});
+  el.classList.add('on');level=full;levelShort=short;
+  document.getElementById('cur-lvl').textContent=short;renderStarters();
+}
+function renderStarters(){
+  var qs=STARTERS[levelShort]||STARTERS.BEGINNER;
+  document.getElementById('starters').innerHTML=qs.map(function(q){
+    return '<div class="stq" onclick="askQ('+JSON.stringify(q)+')">'+q+'</div>';
+  }).join('');
+}
+function askQ(q){document.getElementById('qinp').value=q;send();}
+
+// ═══════════════════════════════════════════════════
+//  PROVIDER PILL
+// ═══════════════════════════════════════════════════
+function setPill(name,model,status){
+  var short=model?model.split('/').pop().replace(':free','\u2605').slice(0,24):'';
+  document.getElementById('plabel').textContent=name+(short?' \u00b7 '+short:'');
+  document.getElementById('pdot').className='pdot'+(status?' '+status:'');
+}
+
+// ═══════════════════════════════════════════════════
+//  API
+// ═══════════════════════════════════════════════════
+async function callProv(prov,sys,messages){
+  var headers={'Content-Type':'application/json'};
+  var body;
+  if(prov.cfg.format==='anthropic'){
+    Object.assign(headers,prov.cfg.extra,{'x-api-key':prov.key});
+    body={model:prov.model,max_tokens:1800,system:sys,messages:messages};
+  }else{
+    Object.assign(headers,prov.cfg.extra,{'Authorization':'Bearer '+prov.key});
+    body={model:prov.model,max_tokens:1800,messages:[{role:'system',content:sys}].concat(messages)};
+  }
+  var res=await fetch(prov.cfg.url,{method:'POST',headers:headers,body:JSON.stringify(body)});
+  if(!res.ok){
+    var ed={};try{ed=await res.json();}catch(e){}
+    var msg=(ed.error&&ed.error.message)?ed.error.message:'HTTP '+res.status;
+    var err=new Error(msg);err.status=res.status;
+    err.retriable=(res.status===429||res.status===402||res.status===503||res.status>=500);
+    throw err;
+  }
+  var data=await res.json();
+  if(prov.cfg.format==='anthropic')
+    return (data.content||[]).filter(function(b){return b.type==='text';}).map(function(b){return b.text;}).join('');
+  return (data.choices&&data.choices[0]&&data.choices[0].message)?data.choices[0].message.content:'';
+}
+
+// ═══════════════════════════════════════════════════
+//  SEND WITH FALLBACK
+// ═══════════════════════════════════════════════════
+async function send(){
+  if(busy||!activeProv.length)return;
+  var inp=document.getElementById('qinp');
+  var q=inp.value.trim();if(!q)return;
+  inp.value='';inp.style.height='auto';
+  busy=true;document.getElementById('sbtn').disabled=true;
+  addMsg('user',esc(q),'',false);
+  var tid=addMsg('rv','','',true);
+  hist.push({role:'user',content:q});
+  var sys=SYS.replace('{{LEVEL}}',level);
+  var lastErr=null,replied=false;
+  for(var i=0;i<activeProv.length;i++){
+    var prov=activeProv[i];
+    setPill(prov.cfg.name,prov.model,'thinking');
+    if(i>0)setMsg(tid,'<span style="color:var(--text3);font-size:12px;font-family:var(--font-mono)">&#8629; Falling back to '+esc(prov.cfg.name)+'...</span><br><div class="typing"><span></span><span></span><span></span></div>');
+    try{
+      var reply=await callProv(prov,sys,hist);
+      hist.push({role:'assistant',content:reply});
+      if(hist.length>32)hist=hist.slice(-32);
+      msgCount++;document.getElementById('msg-count').textContent=msgCount;
+      var meta=prov.cfg.name+' \u00b7 '+prov.model.split('/').pop().replace(':free','\u2605');
+      setMsg(tid,fmtMd(reply),meta);
+      setPill(prov.cfg.name,prov.model,'ok');
+      replied=true;break;
+    }catch(err){
+      lastErr=err;setPill(prov.cfg.name,prov.model,'err');
+      if(err.status===401||err.status===403)break;
+    }
+  }
+  if(!replied){
+    hist.pop();
+    var em=lastErr?lastErr.message:'Unknown error';
+    setMsg(tid,'<span style="color:var(--red)">&#9888; All providers failed.</span> <code>'+esc(em)+'</code><br><span style="font-size:12px;color:var(--text3)">Check keys via &#9881; Providers.</span>','');
+    setPill('Error','','err');
+  }
+  busy=false;document.getElementById('sbtn').disabled=false;inp.focus();
+}
+
+// ═══════════════════════════════════════════════════
+//  DOM HELPERS
+// ═══════════════════════════════════════════════════
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function fmtMd(t){
+  t=t.replace(/```(\w*)\n?([\s\S]*?)```/g,function(m,lang,code){
+    var safe=code.trim().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    var tag=lang?'<span style="font-size:9px;color:var(--text3);font-family:var(--font-mono);display:block;margin-bottom:4px">'+esc(lang)+'</span>':'';
+    return '<pre>'+tag+'<code>'+safe+'</code></pre>';
+  });
+  t=t.replace(/`([^`\n]+)`/g,'<code>$1</code>');
+  t=t.replace(/^#{1,2}\s+(.+)$/gm,'<h3>$1</h3>');
+  t=t.replace(/^#{3,4}\s+(.+)$/gm,'<h4>$1</h4>');
+  t=t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+  t=t.replace(/\*(.*?)\*/g,'<em>$1</em>');
+  t=t.replace(/([\u26A0\uFE0F]{1,2})\s*(?:Note|Warning|Caution):?([^\n<]+)/g,'<div class="wn">$1$2</div>');
+  t=t.replace(/&#128161;\s*([^\n<]+)/g,'<div class="fun">&#128161; $1</div>');
+  t=t.replace(/^(\s*[-\u2022]\s+.+(\n|$))+/gm,function(block){
+    var items=block.trim().split('\n').map(function(l){return '<li>'+l.replace(/^\s*[-\u2022]\s*/,'')+'</li>';}).join('');
+    return '<ul>'+items+'</ul>';
+  });
+  t=t.replace(/^(\s*\d+\.\s+.+(\n|$))+/gm,function(block){
+    var items=block.trim().split('\n').map(function(l){return '<li>'+l.replace(/^\s*\d+\.\s*/,'')+'</li>';}).join('');
+    return '<ol>'+items+'</ol>';
+  });
+  t=t.replace(/\n\n/g,'</p><p>');
+  t=t.replace(/\n/g,'<br>');
+  ['pre','h3','h4','ul','ol','div'].forEach(function(tag){
+    t=t.replace(new RegExp('<p>\\s*(<'+tag+'[\\s>])','g'),'$1');
+    t=t.replace(new RegExp('(</'+tag+'>)\\s*</p>','g'),'$1');
+  });
+  return '<p>'+t+'</p>';
+}
+
+function addMsg(role,html,meta,isTyping){
+  var chat=document.getElementById('chat');
+  var id='m'+Date.now()+Math.floor(Math.random()*9999);
+  var isRv=(role==='rv');
+  var div=document.createElement('div');
+  div.className='msg '+role;div.id=id;
+  var avHtml='<div class="mav '+role+'">'+(isRv?'&#9883;':'&#9998;')+'</div>';
+  var timeStr=new Date().toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit',hour12:true});
+  var metaHtml='<div class="msg-meta">'+timeStr+(meta?'<span style="color:var(--border2)"> \u00b7 </span><span>'+esc(meta)+'</span>':'')+'</div>';
+  var copyHtml=isRv?'<button class="copy-btn" onclick="copyMsg(this)">copy</button>':'';
+  var bodyHtml='<div class="mbody '+role+'">'+(isTyping?'<div class="typing"><span></span><span></span><span></span></div>':html)+copyHtml+'</div>';
+  div.innerHTML=isRv?avHtml+'<div class="msg-content">'+metaHtml+bodyHtml+'</div>':'<div class="msg-content">'+metaHtml+bodyHtml+'</div>'+avHtml;
+  chat.appendChild(div);
+  chat.scrollTop=chat.scrollHeight;
+  if(!isTyping&&isRv){renderKatex(div.querySelector('.mbody'));}
+  return id;
+}
+
+function setMsg(id,html,meta){
+  var el=document.getElementById(id);if(!el)return;
+  var body=el.querySelector('.mbody');
+  var copyBtn=(meta!==undefined&&meta!==null)?'<button class="copy-btn" onclick="copyMsg(this)">copy</button>':'';
+  body.innerHTML=html+copyBtn;
+  if(meta){
+    var metaEl=el.querySelector('.msg-meta');
+    if(metaEl){
+      var t=new Date().toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit',hour12:true});
+      metaEl.innerHTML=t+'<span style="color:var(--border2)"> \u00b7 </span><span>'+esc(meta)+'</span>';
+    }
+  }
+  renderKatex(body);
+  document.getElementById('chat').scrollTop=document.getElementById('chat').scrollHeight;
+}
+
+function copyMsg(btn){
+  var body=btn.parentElement;
+  var clone=body.cloneNode(true);
+  var cb=clone.querySelector('.copy-btn');if(cb)cb.remove();
+  navigator.clipboard.writeText((clone.innerText||clone.textContent||'').trim()).then(function(){
+    btn.textContent='\u2713 copied';setTimeout(function(){btn.textContent='copy';},2000);
+  }).catch(function(){btn.textContent='failed';setTimeout(function(){btn.textContent='copy';},2000);});
+}
+
+function clearChat(){
+  if(!confirm('Clear this conversation? Physics Guide AI will start fresh.'))return;
+  document.getElementById('chat').innerHTML='';
+  hist=[];msgCount=0;document.getElementById('msg-count').textContent='0';
+  greet();
+}
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,130)+'px';}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}}
+
+// ═══════════════════════════════════════════════════
+//  GREETING
+// ═══════════════════════════════════════════════════
+function greet(){
+  var names=activeProv.map(function(p){return p.cfg.name+(p.model.includes(':free')?'\u2605':'');}).join(' \u2192 ');
+  var freeCount=activeProv.filter(function(p){return p.model.includes(':free');}).length;
+  var freeNote=freeCount>0?', including <em>'+freeCount+' free provider'+(freeCount>1?'s':'')+'</em>':'';
+  var g='<strong>Welcome to Physics Guide AI.</strong> &#9883;<p>Physics is the most fundamental science \u2014 the quest to understand how the universe actually works, from the smallest quantum fluctuation to the large-scale structure of spacetime. I am here to make that journey joyful, clear, and deeply exciting.</p><p>My teaching is inspired by <strong>Richard Feynman</strong> (who made quantum mechanics feel like poetry), <strong>Harvard\u2019s physics tradition</strong> (rigorous and deep), and <strong>E</strong> (who proved any complex idea can be taught with joy). I will always show you the wonder first, the equation second.</p><p>I\u2019m running on <em>'+names+'</em> with auto-fallback'+freeNote+'. Equations render beautifully with KaTeX \u2014 try asking me about $E=mc^2$ or the Schr\u00f6dinger equation.</p><p><strong>Choose your level, pick a topic, or ask anything.</strong> What aspect of the universe would you like to explore today? &#128640;</p>';
+  addMsg('rv',g,activeProv[0]?activeProv[0].cfg.name:'',false);
+  msgCount=0;document.getElementById('msg-count').textContent='0';
+}
+</script>
+</body>
+</html>
